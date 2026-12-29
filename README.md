@@ -1,6 +1,25 @@
-# M TECH Lyrics 0.27.0 (controller 000.27)
+# M TECH Lyrics 0.30.0 (controller 000.30)
 
-New in 0.27.0: **the verses heard, for a whole service**. FIND VERSES keeps up to 200 verses (it was 60). In ✝ BIBLE,
+New in 0.30.0: **a larger reference** above Bible verses on a full-screen theme (MARK 16:18 KJV): 60 pixels high with
+Mark 16:18 on a 1080p screen (25 before 0.29.0), never under 37, so it is read from the back of the church too.
+
+## 0.29.0
+
+ **bigger verses, for the back of the church**. On a full-screen Bible theme the verses now grow to fill
+the screen: up to about twice the size of before (a verse like Mark 16:18 goes from 78 to 143 pixels high on a 1080p
+screen), and the reference above them grows with them. Long verses still shrink to fit, as before. Songs and lower
+thirds keep their size. The theme's **Size** (Themes > ⚙ Configure > Text) still makes everything larger or smaller.
+
+## 0.28.0
+
+ **History has Clear** in ✝ BIBLE (press it twice), like Program and Heard. And **uninstalling M TECH
+Lyrics removes everything it kept** on this computer (`%APPDATA%\M TECH Lyrics`: settings, songs, hymn book, history,
+the Bibles and speech models downloaded, the backgrounds), so installing it again starts fresh. Export songs and hymns
+first (⬇ Export) to keep them. Installing a new version over the old one is not an uninstall: everything stays.
+
+## 0.27.0
+
+ **the verses heard, for a whole service**. FIND VERSES keeps up to 200 verses (it was 60). In ✝ BIBLE,
 **Heard** is taller while it is open (about 6 verses in view) and has, like Program, **▲ ▼** to go up and down the list
 (each verse opens in the verses, ready for ▶ Show or Enter), **✕** to delete the verse chosen (one heard by mistake: it
 is not listed again for two minutes) and **Clear** (press it twice) to delete them all. In VERSES HEARD beside the

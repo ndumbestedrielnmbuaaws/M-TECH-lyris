@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>M TECH INC LIVE</title>
-<meta name="version" content="000.27">
+<meta name="version" content="000.30">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;700&family=Bebas+Neue&family=Lexend:wght@500;700&family=Montserrat:wght@500;800&family=Oswald:wght@500;600&family=Playfair+Display:wght@500;700&family=Poppins:wght@500;700&display=swap">
@@ -51,7 +51,7 @@ body.debug{background:#1b2738 linear-gradient(160deg,#3d4f66 0%,#1b2738 55%,#0e1
 #gfx.on.has-tag #tag.swap{opacity:0;transform:none;transition-delay:0s}
 #gfx.lbl-none #tag{display:none}
 #gfx.L-sub #tag,#gfx.L-full #tag{background:none;color:var(--accent);padding:0 0 .75em;clip-path:none;margin-left:0;margin-right:0;border-radius:0;text-shadow:0 .08em .35em rgba(0,0,0,.75)}
-#gfx.L-full #tag{font-size:calc(2.3vh*var(--size))}
+#gfx.L-full #tag{font-size:var(--tagfs,calc(2.3vh*var(--size)))}
 
 /* Bar */
 #panel{position:relative;width:100%}
@@ -340,7 +340,7 @@ var MT = (function () {
 
   var NTFY = String(CFG.ntfy).replace(/\/+$/, '');
   return {
-    VERSION: '000.27',
+    VERSION: '000.30',
     CFG: CFG, ROOM: ROOM, cleanRoom: cleanRoom, Mqtt: Mqtt,
     FONTS: FONTS, BACKDROPS: BACKDROPS, STYLE_DEFAULT: STYLE_DEFAULT, cleanStyle: cleanStyle, parseLyric: parseLyric, parseStyle: parseStyle,
     T_LIVE: 'mtech-inc/lyrics/' + ROOM + '/live',
@@ -462,6 +462,15 @@ var MT = (function () {
   function padX() { return LY() === 'bar' || LY() === 'box' ? H() * 0.032 * style.size : 0; }
   function padY() { return LY() === 'bar' || LY() === 'box' ? H() * 0.017 * style.size : 0; }
   function basePx() { return H() * ({ bar: 0.046, box: 0.044, sub: 0.048, full: 0.072 })[LY()] * style.size; }
+  // Bible verses on a full-screen theme fill the screen: up to this many times the usual size (Size in the theme scales it
+  // too); the reference above them grows with them. Songs keep the usual size, so every part of a song looks the same.
+  var BIBLE_GROW = 2.1;
+  function GROW() { return LY() === 'full' && !!cur.bs; }
+  function sizeTag(fs) { // the reference of Bible verses (MARK 16:18 KJV): large, so the back of the church reads it too
+    if (LY() !== 'full') { gfx.style.removeProperty('--tagfs'); return; }
+    var h = H() * style.size, px = GROW() ? Math.min(h * 0.06, Math.max(h * 0.034, fs * 0.42)) : Math.min(h * 0.045, Math.max(h * 0.023, fs * 0.28));
+    gfx.style.setProperty('--tagfs', px + 'px');
+  }
   function textWidth() { return Math.max(60, innerWidth * style.w / 100 - 2 * padX()); }
   function maxTextH() {
     if (LY() === 'full') return H() * 0.8;
@@ -478,6 +487,11 @@ var MT = (function () {
     function ok(fs) { probe.style.fontSize = fs + 'px'; return probe.offsetHeight <= maxH + 0.5 && probe.scrollWidth <= W + 1; }
     var fs = base;
     if (!ok(fs)) { var lo = base * 0.1, hi = base; for (var i = 0; i < 16; i++) { var mid = (lo + hi) / 2; if (ok(mid)) lo = mid; else hi = mid; } fs = lo; } // shrink rather than run off screen
+    else if (GROW()) { // BIBLE on the whole screen: the verses grow to fill it, so people at the back of the church can read them
+      var top = base * BIBLE_GROW;
+      if (ok(top)) fs = top;
+      else { var lo2 = base, hi2 = top; for (var j = 0; j < 14; j++) { var mid2 = (lo2 + hi2) / 2; if (ok(mid2)) lo2 = mid2; else hi2 = mid2; } fs = lo2; }
+    }
     probe.style.fontSize = fs + 'px';
     var r = probe.getBoundingClientRect(); // fractional size: a rounded-down width would re-wrap the words onto an extra line
     return { fs: fs, w: Math.min(W, Math.ceil(r.width) + 1), h: Math.ceil(r.height) };
@@ -513,7 +527,7 @@ var MT = (function () {
   function relayout() {
     if (!cur.text) { report(); return; }
     var m = fit(cur);
-    layers[act].style.fontSize = m.fs + 'px';
+    layers[act].style.fontSize = m.fs + 'px'; sizeTag(m.fs);
     if (m.text != null) fill(layers[act], { text: m.text }); // live words: a new size can fit more or fewer words
     setBox(m, false);
     report();
@@ -527,7 +541,7 @@ var MT = (function () {
     var m = fit(l);
     inc.className = 'layer';
     inc.style.transition = 'none';
-    inc.style.fontSize = m.fs + 'px';
+    inc.style.fontSize = m.fs + 'px'; sizeTag(m.fs);
     fill(inc, m.text != null ? { text: m.text } : l);
     void inc.offsetWidth;
     inc.style.transition = '';
@@ -570,7 +584,7 @@ var MT = (function () {
     setTag(labelFor(cur));
     if (more) {
       var m = fit(cur), layer = layers[act];
-      layer.style.fontSize = m.fs + 'px';
+      layer.style.fontSize = m.fs + 'px'; sizeTag(m.fs);
       fill(layer, { text: m.text });
       setBox(m, false);
     } else if (changed) {
