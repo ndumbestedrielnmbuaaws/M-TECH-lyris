@@ -1,6 +1,14 @@
-# M TECH Lyrics 0.26.0 (controller 000.26)
+# M TECH Lyrics 0.27.0 (controller 000.27)
 
-New in 0.26.0: **📚 Bibles**, like BibleShow's Options > Bibles. In ✝ BIBLE, the **📚 Bibles…** button (beside
+New in 0.27.0: **the verses heard, for a whole service**. FIND VERSES keeps up to 200 verses (it was 60). In ✝ BIBLE,
+**Heard** is taller while it is open (about 6 verses in view) and has, like Program, **▲ ▼** to go up and down the list
+(each verse opens in the verses, ready for ▶ Show or Enter), **✕** to delete the verse chosen (one heard by mistake: it
+is not listed again for two minutes) and **Clear** (press it twice) to delete them all. In VERSES HEARD beside the
+preview, each verse has a small **✕** too.
+
+## 0.26.0
+
+ **📚 Bibles**, like BibleShow's Options > Bibles. In ✝ BIBLE, the **📚 Bibles…** button (beside
 "Bible versions") opens the list of every free Bible: **Scripture language** (*** = all languages), a search box, and
 for each Bible its language, abbreviation and name, with **Install** (it shows the download, and Stop) or **Remove**.
 Besides the getBible versions there are now the Bibles of **eBible.org** (Bible societies, Wycliffe, Biblica's open
@@ -104,4 +112,3 @@ Pushing to `main` builds the Windows installer (`.github/workflows/main.yml`): i
 **Releases > Latest build** page. The workflow also publishes `app/index.html` and `app/live.html` with GitHub Pages,
 which works only when the repository is public (or on a paid GitHub plan). Reload the output page in your broadcast
 software after an update.
-# M-TECH-lyris
