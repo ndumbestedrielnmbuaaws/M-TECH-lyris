@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M TECH Lyrics · Online speech to text</title>
+<!-- Online SPEECH TO TEXT of M TECH Lyrics: the program opens this page in a small window of Google Chrome or Microsoft
+     Edge (online.js). The browser's online speech service writes what the chosen input hears, and the page sends the
+     words to the program through its local server (ws://localhost:4747/speech/link). -->
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font: 15px/1.45 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; background: #0b1626; color: #e6f0fa; display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: #0f2036; border-bottom: 1px solid #1d3a5c; }
+  .logo { width: 28px; height: 28px; flex: none; }
+  h1 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: .02em; }
+  h1 span { color: #23c3e7; }
+  main { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; min-height: 0; }
+  #state { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+  #dot { width: 12px; height: 12px; border-radius: 50%; background: #6b7f96; flex: none; }
+  body.on #dot { background: #ff4757; box-shadow: 0 0 0 0 rgba(255, 71, 87, .6); animation: pulse 1.6s infinite; }
+  body.warn #dot { background: #f0a500; }
+  body.bad #dot { background: #ff4757; }
+  body.bad #stateText, body.warn #stateText { color: #ffd38a; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 9px rgba(255, 71, 87, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0); } }
+  #input { font-size: 13px; color: #9fb4cc; }
+  #words { flex: 1; min-height: 60px; overflow: hidden; padding: 10px 12px; border-radius: 8px; background: #08111d; border: 1px solid #1d3a5c; font-size: 16px; display: flex; flex-direction: column; justify-content: flex-end; }
+  #words .now { color: #8fd9ef; }
+  footer { padding: 10px 16px 14px; font-size: 12.5px; color: #9fb4cc; border-top: 1px solid #1d3a5c; }
+</style>
+</head>
+<body>
+<header>
+  <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2l12 7v14l-12 7-12-7V9z" fill="none" stroke="#23c3e7" stroke-width="2"/><path d="M10 22V10l6 7 6-7v12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><circle cx="24.5" cy="23.5" r="1.8" fill="#23c3e7"/></svg>
+  <h1>M TECH Lyrics · <span id="title">Online speech to text</span></h1>
+</header>
+<main>
+  <div id="state" role="status"><i id="dot"></i><span id="stateText">Starting…</span></div>
+  <div id="input"></div>
+  <div id="words" aria-live="off" translate="no"></div>
+</main>
+<footer id="note">Keep this window open while you use SPEECH TO TEXT. You can minimise it.</footer>
+<script>
+(() => {
+  'use strict';
+  const q = new URLSearchParams(location.search);
+  const KEY = q.get('k') || '', LANG = q.get('lang') || 'en-US', MIC = q.get('mic') || '', UI = (q.get('ui') || 'en').slice(0, 3);
+  document.documentElement.lang = UI;
+
+  // The words of this page in the languages of SETTINGS > LANGUAGE
+  const W = {
+    fr: {
+      'Online speech to text': 'Transcription vocale en ligne',
+      'Starting…': 'Démarrage…',
+      'Click Allow when this window asks to use the microphone.': 'Cliquez sur Autoriser quand cette fenêtre demande à utiliser le micro.',
+      'Listening. The words go to M TECH Lyrics.': 'À l’écoute. Les mots vont dans M TECH Lyrics.',
+      'No internet. Trying again…': 'Pas d’Internet. Nouvel essai…',
+      'The microphone is blocked. Press START in M TECH Lyrics to ask again.': 'Le micro est bloqué. Appuyez sur DÉMARRER dans M TECH Lyrics pour redemander.',
+      'No microphone was found.': 'Aucun micro trouvé.',
+      'This language cannot be written online.': 'Cette langue ne peut pas être écrite en ligne.',
+      'This browser cannot write speech online.': 'Ce navigateur ne peut pas écrire la parole en ligne.',
+      'Stopped. You can close this window.': 'Arrêté. Vous pouvez fermer cette fenêtre.',
+      'This page belongs to M TECH Lyrics. Start SPEECH TO TEXT in the program.': 'Cette page fait partie de M TECH Lyrics. Lancez la TRANSCRIPTION VOCALE dans le programme.',
+      'Keep this window open while you use SPEECH TO TEXT. You can minimise it.': 'Gardez cette fenêtre ouverte pendant la TRANSCRIPTION VOCALE. Vous pouvez la réduire.',
+      'Input:': 'Entrée :',
+      'Default microphone': 'Micro par défaut'
+    },
+    it: {
+      'Online speech to text': 'Trascrizione vocale online',
+      'Starting…': 'Avvio…',
+      'Click Allow when this window asks to use the microphone.': 'Fai clic su Consenti quando questa finestra chiede di usare il microfono.',
+      'Listening. The words go to M TECH Lyrics.': 'In ascolto. Le parole vanno in M TECH Lyrics.',
+      'No internet. Trying again…': 'Niente Internet. Nuovo tentativo…',
+      'The microphone is blocked. Press START in M TECH Lyrics to ask again.': 'Il microfono è bloccato. Premi AVVIA in M TECH Lyrics per chiederlo di nuovo.',
+      'No microphone was found.': 'Nessun microfono trovato.',
+      'This language cannot be written online.': 'Questa lingua non si può scrivere online.',
+      'This browser cannot write speech online.': 'Questo browser non può scrivere la voce online.',
+      'Stopped. You can close this window.': 'Fermato. Puoi chiudere questa finestra.',
+      'This page belongs to M TECH Lyrics. Start SPEECH TO TEXT in the program.': 'Questa pagina fa parte di M TECH Lyrics. Avvia la TRASCRIZIONE VOCALE nel programma.',
+      'Keep this window open while you use SPEECH TO TEXT. You can minimise it.': 'Tieni aperta questa finestra mentre usi la TRASCRIZIONE VOCALE. Puoi ridurla a icona.',
+      'Input:': 'Ingresso:',
+      'Default microphone': 'Microfono predefinito'
+    },
+    es: {
+      'Online speech to text': 'Voz a texto en línea',
+      'Starting…': 'Iniciando…',
+      'Click Allow when this window asks to use the microphone.': 'Haz clic en Permitir cuando esta ventana pida usar el micrófono.',
+      'Listening. The words go to M TECH Lyrics.': 'Escuchando. Las palabras van a M TECH Lyrics.',
+      'No internet. Trying again…': 'Sin internet. Intentándolo de nuevo…',
+      'The microphone is blocked. Press START in M TECH Lyrics to ask again.': 'El micrófono está bloqueado. Pulsa INICIAR en M TECH Lyrics para pedirlo otra vez.',
+      'No microphone was found.': 'No se encontró ningún micrófono.',
+      'This language cannot be written online.': 'Este idioma no se puede escribir en línea.',
+      'This browser cannot write speech online.': 'Este navegador no puede escribir la voz en línea.',
+      'Stopped. You can close this window.': 'Detenido. Puedes cerrar esta ventana.',
+      'This page belongs to M TECH Lyrics. Start SPEECH TO TEXT in the program.': 'Esta página es de M TECH Lyrics. Inicia VOZ A TEXTO en el programa.',
+      'Keep this window open while you use SPEECH TO TEXT. You can minimise it.': 'Deja esta ventana abierta mientras usas VOZ A TEXTO. Puedes minimizarla.',
+      'Input:': 'Entrada:',
+      'Default microphone': 'Micrófono predeterminado'
+    },
+    pt: {
+      'Online speech to text': 'Voz para texto online',
+      'Starting…': 'Iniciando…',
+      'Click Allow when this window asks to use the microphone.': 'Clique em Permitir quando esta janela pedir para usar o microfone.',
+      'Listening. The words go to M TECH Lyrics.': 'Ouvindo. As palavras vão para o M TECH Lyrics.',
+      'No internet. Trying again…': 'Sem internet. Tentando de novo…',
+      'The microphone is blocked. Press START in M TECH Lyrics to ask again.': 'O microfone está bloqueado. Pressione INICIAR no M TECH Lyrics para pedir de novo.',
+      'No microphone was found.': 'Nenhum microfone encontrado.',
+      'This language cannot be written online.': 'Este idioma não pode ser escrito online.',
+      'This browser cannot write speech online.': 'Este navegador não consegue escrever a voz online.',
+      'Stopped. You can close this window.': 'Parado. Você pode fechar esta janela.',
+      'This page belongs to M TECH Lyrics. Start SPEECH TO TEXT in the program.': 'Esta página é do M TECH Lyrics. Inicie VOZ PARA TEXTO no programa.',
+      'Keep this window open while you use SPEECH TO TEXT. You can minimise it.': 'Mantenha esta janela aberta enquanto usa VOZ PARA TEXTO. Você pode minimizá-la.',
+      'Input:': 'Entrada:',
+      'Default microphone': 'Microfone padrão'
+    },
+    de: {
+      'Online speech to text': 'Sprache zu Text online',
+      'Starting…': 'Wird gestartet…',
+      'Click Allow when this window asks to use the microphone.': 'Klicken Sie auf Zulassen, wenn dieses Fenster das Mikrofon verwenden möchte.',
+      'Listening. The words go to M TECH Lyrics.': 'Hört zu. Die Wörter gehen an M TECH Lyrics.',
+      'No internet. Trying again…': 'Kein Internet. Neuer Versuch…',
+      'The microphone is blocked. Press START in M TECH Lyrics to ask again.': 'Das Mikrofon ist blockiert. Drücken Sie START in M TECH Lyrics, um erneut zu fragen.',
+      'No microphone was found.': 'Kein Mikrofon gefunden.',
+      'This language cannot be written online.': 'Diese Sprache kann online nicht geschrieben werden.',
+      'This browser cannot write speech online.': 'Dieser Browser kann Sprache nicht online schreiben.',
+      'Stopped. You can close this window.': 'Gestoppt. Sie können dieses Fenster schließen.',
+      'This page belongs to M TECH Lyrics. Start SPEECH TO TEXT in the program.': 'Diese Seite gehört zu M TECH Lyrics. Starten Sie SPRACHE ZU TEXT im Programm.',
+      'Keep this window open while you use SPEECH TO TEXT. You can minimise it.': 'Lassen Sie dieses Fenster offen, solange Sie SPRACHE ZU TEXT nutzen. Sie können es minimieren.',
+      'Input:': 'Eingang:',
+      'Default microphone': 'Standardmikrofon'
+    },
+    nl: {
+      'Online speech to text': 'Spraak naar tekst online',
+      'Starting…': 'Starten…',
+      'Click Allow when this window asks to use the microphone.': 'Klik op Toestaan als dit venster vraagt om de microfoon te gebruiken.',
+      'Listening. The words go to M TECH Lyrics.': 'Luistert. De woorden gaan naar M TECH Lyrics.',
+      'No internet. Trying again…': 'Geen internet. Opnieuw proberen…',
+      'The microphone is blocked. Press START in M TECH Lyrics to ask again.': 'De microfoon is geblokkeerd. Druk op STARTEN in M TECH Lyrics om het opnieuw te vragen.',
+      'No microphone was found.': 'Geen microfoon gevonden.',
+      'This language cannot be written online.': 'Deze taal kan niet online worden geschreven.',
+      'This browser cannot write speech online.': 'Deze browser kan spraak niet online schrijven.',
+      'Stopped. You can close this window.': 'Gestopt. Je kunt dit venster sluiten.',
+      'This page belongs to M TECH Lyrics. Start SPEECH TO TEXT in the program.': 'Deze pagina hoort bij M TECH Lyrics. Start SPRAAK NAAR TEKST in het programma.',
+      'Keep this window open while you use SPEECH TO TEXT. You can minimise it.': 'Houd dit venster open terwijl je SPRAAK NAAR TEKST gebruikt. Je kunt het minimaliseren.',
+      'Input:': 'Ingang:',
+      'Default microphone': 'Standaardmicrofoon'
+    },
+    sw: {
+      'Online speech to text': 'Sauti kuwa maandishi mtandaoni',
+      'Starting…': 'Inaanza…',
+      'Click Allow when this window asks to use the microphone.': 'Bofya Ruhusu dirisha hili likiomba kutumia maikrofoni.',
+      'Listening. The words go to M TECH Lyrics.': 'Inasikiliza. Maneno yanaenda kwa M TECH Lyrics.',
+      'No internet. Trying again…': 'Hakuna intaneti. Inajaribu tena…',
+      'The microphone is blocked. Press START in M TECH Lyrics to ask again.': 'Maikrofoni imezuiwa. Bonyeza ANZA kwenye M TECH Lyrics ili kuomba tena.',
+      'No microphone was found.': 'Hakuna maikrofoni iliyopatikana.',
+      'This language cannot be written online.': 'Lugha hii haiwezi kuandikwa mtandaoni.',
+      'This browser cannot write speech online.': 'Kivinjari hiki hakiwezi kuandika sauti mtandaoni.',
+      'Stopped. You can close this window.': 'Imesimamishwa. Unaweza kufunga dirisha hili.',
+      'This page belongs to M TECH Lyrics. Start SPEECH TO TEXT in the program.': 'Ukurasa huu ni wa M TECH Lyrics. Anzisha SAUTI KUWA MAANDISHI kwenye programu.',
+      'Keep this window open while you use SPEECH TO TEXT. You can minimise it.': 'Acha dirisha hili wazi unapotumia SAUTI KUWA MAANDISHI. Unaweza kulipunguza.',
+      'Input:': 'Ingizo:',
+      'Default microphone': 'Maikrofoni ya kawaida'
+    }
+  };
+  const t = (s) => (W[UI] && W[UI][s]) || s;
+  const $ = (id) => document.getElementById(id);
+  $('title').textContent = t('Online speech to text');
+  $('note').textContent = t('Keep this window open while you use SPEECH TO TEXT. You can minimise it.');
+  document.title = 'M TECH Lyrics · ' + t('Online speech to text');
+
+  const STATES = { // what this window says, and how its dot looks
+    '': ['Starting…', ''],
+    perm: ['Click Allow when this window asks to use the microphone.', 'warn'],
+    listening: ['Listening. The words go to M TECH Lyrics.', 'on'],
+    network: ['No internet. Trying again…', 'warn'],
+    blocked: ['The microphone is blocked. Press START in M TECH Lyrics to ask again.', 'bad'],
+    nomic: ['No microphone was found.', 'bad'],
+    lang: ['This language cannot be written online.', 'bad'],
+    nosupport: ['This browser cannot write speech online.', 'bad'],
+    stopped: ['Stopped. You can close this window.', ''],
+    nolink: ['This page belongs to M TECH Lyrics. Start SPEECH TO TEXT in the program.', 'bad']
+  };
+  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  let ws = null, linked = false, queue = [], rec = null, stream = null, track = null, inputName = '';
+  let state = '', fail = '', net = 0, netT = 0, stopping = false, closed = false, lines = [], interim = '';
+
+  function render() {
+    const [text, cls] = STATES[state] || STATES[''];
+    $('stateText').textContent = t(text);
+    document.body.className = cls;
+    $('input').textContent = state === 'nolink' ? '' : t('Input:') + ' ' + (inputName || t('Default microphone'));
+    const box = $('words'); box.textContent = '';
+    lines.slice(-3).forEach((l) => { const d = document.createElement('div'); d.textContent = l; box.appendChild(d); });
+    if (interim) { const d = document.createElement('div'); d.className = 'now'; d.textContent = interim; box.appendChild(d); }
+  }
+
+  /* the link to the program */
+  function link() {
+    try { ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/speech/link?k=' + encodeURIComponent(KEY)); }
+    catch (e) { if (!stopping) setTimeout(link, 2000); return; }
+    ws.onopen = () => { linked = true; if (state) put({ t: 'state', s: state }); queue.splice(0).forEach(put); };
+    ws.onmessage = (e) => { let m = null; try { m = JSON.parse(e.data); } catch (x) {} if (m && m.cmd === 'stop') stop(); };
+    ws.onclose = () => { linked = false; if (!stopping && !closed) setTimeout(link, 1000); };
+    ws.onerror = () => {};
+  }
+  function put(m) {
+    if (linked && ws && ws.readyState === 1) { try { ws.send(JSON.stringify(m)); return; } catch (e) {} }
+    if (m.t !== 'partial' && queue.length < 200) queue.push(m); // the words being said now are not worth keeping
+  }
+  function setState(s) { if (s === state) return; state = s; put({ t: 'state', s }); render(); }
+
+  /* the input chosen in M TECH Lyrics (AUDIO INPUT), found by its name */
+  const norm = (s) => String(s || '').toLowerCase().replace(/^(default|communications)\s*[-–]\s*/, '').replace(/\s+/g, ' ').trim();
+  async function openMic() {
+    let perm = '';
+    try { perm = (await navigator.permissions.query({ name: 'microphone' })).state; } catch (e) {}
+    if (perm === 'denied') { setState('blocked'); return false; }
+    if (perm === 'prompt') setState('perm');
+    const base = { echoCancellation: false, noiseSuppression: true, autoGainControl: true };
+    let s;
+    try { s = await navigator.mediaDevices.getUserMedia({ audio: base, video: false }); }
+    catch (e) { const n = e && e.name; setState(n === 'NotAllowedError' || n === 'SecurityError' ? 'blocked' : 'nomic'); return false; }
+    const first = s.getAudioTracks()[0];
+    inputName = (first && first.label) || '';
+    if (MIC) {
+      let all = [];
+      try { all = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput' && d.deviceId !== 'default' && d.deviceId !== 'communications'); } catch (e) {}
+      const want = norm(MIC), d = all.find((x) => norm(x.label) === want);
+      const nowId = first && first.getSettings ? first.getSettings().deviceId : '';
+      if (d && d.deviceId !== nowId) {
+        try {
+          const s2 = await navigator.mediaDevices.getUserMedia({ audio: Object.assign({ deviceId: { exact: d.deviceId } }, base), video: false });
+          s.getTracks().forEach((x) => x.stop()); s = s2; inputName = d.label;
+        } catch (e) { /* that input is busy: the default one listens */ }
+      } else if (d) inputName = d.label;
+    }
+    stream = s; track = s.getAudioTracks()[0] || null;
+    if (track) track.addEventListener('ended', () => { if (!stopping) setState('nomic'); }); // unplugged
+    render();
+    return true;
+  }
+
+  /* the browser's online speech service */
+  function go(r) { // Chrome and Edge 135+ listen to the chosen input; older versions use the default microphone
+    if (r !== rec || stopping) return;
+    if (track && track.readyState === 'live') { try { r.start(track); return; } catch (e) { if (e && e.name === 'InvalidStateError') return; } }
+    try { r.start(); } catch (e) { if (!e || e.name !== 'InvalidStateError') { rec = null; setTimeout(listen, 500); } }
+  }
+  function listen() {
+    if (stopping) return;
+    const r = new Rec();
+    r.lang = LANG; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
+    r.onstart = () => { if (r === rec && !stopping && !net) setState('listening'); };
+    r.onresult = (e) => {
+      if (r !== rec) return;
+      let now = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const x = e.results[i];
+        if (x.isFinal) { const said = x[0].transcript; put({ t: 'final', text: said }); if (said.trim()) lines.push(said.trim()); if (lines.length > 20) lines.splice(0, 10); }
+        else now += x[0].transcript;
+      }
+      net = 0;
+      if (state !== 'listening' && !stopping) setState('listening');
+      if (now !== interim) { interim = now; put({ t: 'partial', text: now }); }
+      render();
+    };
+    r.onerror = (e) => { if (r === rec && e.error !== 'no-speech' && e.error !== 'aborted') fail = e.error; };
+    r.onend = () => {
+      if (r !== rec) return;
+      const c = fail; fail = '';
+      if (interim) { interim = ''; put({ t: 'partial', text: '' }); render(); }
+      if (stopping) { rec = null; done(); return; }
+      if (c === 'not-allowed' || c === 'service-not-allowed') { rec = null; setState('blocked'); return; }
+      if (c === 'audio-capture') { rec = null; setState('nomic'); return; }
+      if (c === 'language-not-supported') { rec = null; setState('lang'); return; }
+      if (c === 'network') { // no internet: try again, more slowly each time
+        net++;
+        if (net >= 2) setState('network');
+        clearTimeout(netT); netT = setTimeout(() => go(r), Math.min(10000, 1000 * net));
+        return;
+      }
+      if (!c && net) { net = 0; setState('listening'); } // a whole turn without trouble: the connection is back
+      go(r); // the service stops now and then (a long silence, a long talk): listen again at once
+    };
+    rec = r;
+    go(r);
+  }
+
+  /* STOP in M TECH Lyrics: the last words still come, then this window closes */
+  function stop() {
+    if (stopping) return;
+    stopping = true;
+    clearTimeout(netT);
+    const r = rec;
+    if (r) { try { r.stop(); } catch (e) { rec = null; } }
+    setTimeout(done, rec ? 1200 : 0);
+  }
+  function done() {
+    if (closed) return;
+    closed = true;
+    if (stream) stream.getTracks().forEach((x) => x.stop());
+    state = 'stopped'; interim = ''; render();
+    setTimeout(() => { try { if (ws) ws.close(); } catch (e) {} try { window.close(); } catch (e) {} }, 150);
+  }
+
+  async function begin() {
+    render();
+    if (!KEY) { setState('nolink'); return; }
+    link();
+    if (!Rec) { setState('nosupport'); return; }
+    if (!(await openMic()) || stopping) return;
+    listen();
+  }
+  begin();
+})();
+</script>
+</body>
+</html>

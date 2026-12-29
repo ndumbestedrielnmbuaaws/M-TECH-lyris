@@ -1,0 +1,86 @@
+# M TECH Lyrics: builds the Windows installer and puts the website (app/index.html, app/live.html) on GitHub Pages.
+# Each push to main: the installer goes on the "Latest build" release (Releases, on the right of the repository page)
+# and the website is updated. A tag such as v0.22.0: the installer also goes on a release with that name.
+# Releases do not use the Actions storage quota, so the installer is never stopped by it.
+name: Build and publish
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Windows installer
+    runs-on: windows-latest
+    permissions:
+      contents: write # to put the installer on a release
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Install
+        run: npm install --no-audit --no-fund
+
+      - name: Build the installer
+        run: npx electron-builder --win nsis --x64 --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false' # no code-signing certificate
+
+      - name: Put it on the "Latest build" release
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          gh release delete latest --yes --cleanup-tag 2>/dev/null || true
+          git push origin :refs/tags/latest 2>/dev/null || true
+          gh release create latest dist/M-TECH-Lyrics-Setup-*.exe --prerelease --target "$GITHUB_SHA" \
+            --title "Latest build" --notes "M TECH Lyrics, built from ${GITHUB_SHA::7} on $(date -u '+%Y-%m-%d %H:%M') UTC."
+
+      - name: Put it on the version's release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/M-TECH-Lyrics-Setup-*.exe --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/M-TECH-Lyrics-Setup-*.exe --title "M TECH Lyrics $GITHUB_REF_NAME" --generate-notes
+          fi
+
+  website:
+    name: Website (GitHub Pages)
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read # to read app/index.html and app/live.html
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Take the two pages
+        run: |
+          mkdir site
+          cp app/index.html app/live.html site/
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+      - id: deploy
+        uses: actions/deploy-pages@v5

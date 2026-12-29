@@ -1,0 +1,67 @@
+{
+  "name": "mtech-lyrics",
+  "productName": "M TECH Lyrics",
+  "version": "0.26.0",
+  "description": "M TECH INC Lyrics: send song lyrics and hymns live to your output screens from this computer, with or without internet.",
+  "author": "M TECH INC",
+  "homepage": "https://github.com/ndumbestedrielnmbuaaws/M-TECH-lyris",
+  "desktopName": "mtech-lyrics.desktop",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "server": "node server.js",
+    "dist": "electron-builder --win nsis"
+  },
+  "dependencies": {
+    "aedes": "0.51.3",
+    "grandi": "2.0.2",
+    "ws": "8.18.0"
+  },
+  "devDependencies": {
+    "electron": "45.2.3",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "inc.mtech.lyrics",
+    "productName": "M TECH Lyrics",
+    "copyright": "© 2026 M TECH INC",
+    "files": [
+      "main.js",
+      "preload.js",
+      "monitor-preload.js",
+      "server.js",
+      "outputs.js",
+      "speech.js",
+      "online.js",
+      "bible.js",
+      "media.js",
+      "app/**/*",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "node_modules/@grandi/**"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "app/icon.ico"
+    },
+    "nsis": {
+      "artifactName": "M-TECH-Lyrics-Setup-${version}.exe",
+      "shortcutName": "M TECH Lyrics"
+    },
+    "mac": {
+      "icon": "app/icon.png",
+      "category": "public.app-category.video",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "M TECH Lyrics listens to the microphone for SPEECH TO TEXT."
+      }
+    },
+    "linux": {
+      "icon": "app/icon.png",
+      "target": "AppImage"
+    },
+    "publish": null
+  }
+}
